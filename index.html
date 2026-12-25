@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yieew</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#12372a;color:#fbf3d5;font-family:system-ui,sans-serif;text-align:center;user-select:none}canvas{width:100%;height:100%;display:block;touch-action:none}
+#s{position:fixed;top:24px;left:0;right:0;font-size:44px;font-weight:700;pointer-events:none}#m{position:fixed;left:0;right:0;top:110px;font-size:18px;pointer-events:none}
+#u{position:fixed;left:20px;right:20px;bottom:24px;padding:16px;border-radius:30px;background:#ff8c5a;color:#12372a;font-weight:700;text-decoration:none}#u[hidden]{display:none}</style></head><body>
+<canvas id="c"></canvas><div id="s">Yieew</div><div id="m">Tap to start. Tap again to drop each block.</div><a id="u" hidden>Update available. Tap to update</a>
+<script>
+const VERSION=1,UPDATE_URL='';
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
+let W=c.width=innerWidth,H=c.height=innerHeight,stack,cur,on=false,v,best=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+const h=34;
+function next(){const t=stack[stack.length-1];cur={x:0,w:t.w};v=3+stack.length*.15}
+function start(){stack=[{x:W*.2,w:W*.6}];next();on=true;$('s').textContent=0;$('m').textContent=''}
+function drop(){const t=stack[stack.length-1],l=Math.max(cur.x,t.x),r=Math.min(cur.x+cur.w,t.x+t.w);
+ if(r<=l){on=false;const n=stack.length-1;best=Math.max(best,n);try{localStorage.setItem('best',best)}catch(e){}$('m').textContent=`Missed! Best: ${best}. Tap to play again.`;return}
+ const perfect=Math.abs(cur.x-t.x)<5;stack.push(perfect?{x:t.x,w:t.w}:{x:l,w:r-l});$('s').textContent=stack.length-1;next()}
+c.onpointerdown=()=>on?drop():start();
+let last=0;
+function loop(n){const d=Math.min((n-last)/16.7,3);last=n;g.clearRect(0,0,W,H);
+ if(stack){if(on){cur.x+=v*d;if(cur.x<0||cur.x+cur.w>W){v=-v;cur.x=Math.max(0,Math.min(W-cur.w,cur.x))}}
+  const off=Math.max(0,(stack.length+2)*h-H*.6);
+  [...stack,...(on?[cur]:[])].forEach((b,i)=>{g.fillStyle=`hsl(${20+i*14},80%,65%)`;g.fillRect(b.x,H-90-(i+1)*h+off,b.w,h-3)})}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if(UPDATE_URL)fetch(UPDATE_URL+'version.json?t='+Date.now()).then(r=>r.json()).then(j=>{if(j.version>VERSION){$('u').href=j.apk;$('u').hidden=false}}).catch(()=>{});
+</script></body></html>
